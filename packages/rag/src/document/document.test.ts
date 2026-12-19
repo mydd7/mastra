@@ -2504,6 +2504,38 @@ describe('MDocument', () => {
         });
       });
 
+      it('should keep a top-level key named root', async () => {
+        const rootJson = {
+          root: {
+            first: 'a value long enough to split',
+            second: 'another value long enough to split',
+          },
+        };
+
+        const doc = MDocument.fromJSON(JSON.stringify(rootJson));
+        await doc.chunk({
+          strategy: 'json',
+          maxSize: 40,
+          minSize: 1,
+        });
+
+        const chunks = doc.getText().map(chunk => JSON.parse(chunk));
+        expect(chunks.length).toBeGreaterThan(1);
+        chunks.forEach(chunk => {
+          expect(chunk).toHaveProperty('root');
+        });
+        expect(Object.assign({}, ...chunks.map(chunk => chunk.root))).toEqual(rootJson.root);
+      });
+
+      it('should keep a top-level key named root when the document fits in one chunk', async () => {
+        const rootJson = { root: { a: 1, b: 2 } };
+
+        const doc = MDocument.fromJSON(JSON.stringify(rootJson));
+        await doc.chunk({ strategy: 'json', maxSize: 100 });
+
+        expect(doc.getText().map(chunk => JSON.parse(chunk))).toEqual([rootJson]);
+      });
+
       it('should handle arrays of objects', async () => {
         const arrayJson = [
           { id: 1, value: 'first' },
