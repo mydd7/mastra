@@ -845,6 +845,12 @@ describe('ensureSerializable', () => {
     const result = ensureSerializable({ big: 10n }) as any;
     expect(result.big).toBe('10');
   });
+
+  it('should stringify a top-level BigInt', () => {
+    const result = ensureSerializable(10n);
+    expect(result).toBe('10');
+    expect(() => JSON.stringify(result)).not.toThrow();
+  });
 });
 
 describe('isBoundedSerializable', () => {
